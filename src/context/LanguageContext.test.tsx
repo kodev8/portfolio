@@ -45,6 +45,15 @@ describe("LanguageProvider", () => {
     expect(window.localStorage.getItem("language")).toBe("fr");
   });
 
+  it("tells the browser which language the page is in", async () => {
+    const user = userEvent.setup();
+    renderProbe();
+    expect(document.documentElement.lang).toBe("en");
+
+    await user.click(screen.getByRole("button", { name: "fr" }));
+    expect(document.documentElement.lang).toBe("fr");
+  });
+
   it("round-trips through a remount", async () => {
     const user = userEvent.setup();
     const { unmount } = renderProbe();

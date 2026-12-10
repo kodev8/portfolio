@@ -123,7 +123,7 @@ const NavBar = () => {
           ref={logoRef as RefObject<HTMLDivElement | null>}
           className="mt-2 ml-4 size-12 p-4"
         ></div>
-        <nav className="desktop absolute left-1/2 -translate-x-1/2">
+        <nav className="desktop ml-auto min-[1400px]:absolute min-[1400px]:left-1/2 min-[1400px]:-translate-x-1/2">
           <ul>
             {topNavLinks.map(({ href, title }) => {
               const sectionId = href.replace("#", "");

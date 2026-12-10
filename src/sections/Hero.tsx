@@ -174,6 +174,14 @@ const Hero = () => {
             </HighLightProvider>
             {!isRoomOpen && (
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                {/* A hash rather than a handler: it is the same link the CV
+                    carries, and Projects opens on it. */}
+                <a
+                  href="#noways"
+                  className="flex h-11 items-center rounded-xl bg-room-accent px-5 text-sm font-semibold text-room-on-accent transition-[filter] duration-[var(--dur-fast)] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-room-accent"
+                >
+                  {heroWords.viewCaseStudy[language]}
+                </a>
                 <span className="flex items-center gap-2.5 text-sm text-room-hi">
                   <span
                     aria-hidden="true"

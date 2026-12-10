@@ -166,6 +166,15 @@ const Experience = ({ cards }: ExperienceProps) => {
                           </li>
                         ))}
                       </ul>
+                      {card.caseStudy && (
+                        <a
+                          href={`#${card.caseStudy}`}
+                          className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-room-accent transition-colors duration-[var(--dur-fast)] hover:text-room-hi focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-room-accent"
+                        >
+                          {experienceText.caseStudy[language]}
+                          <span aria-hidden="true">→</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -27,6 +27,9 @@ Theme colours are declared in the `@theme` block, so Tailwind generates
 | `room-on-accent` | `#06120f` | Text on an accent fill. Never use `room-hi` there.                                             |
 | `room-featured`  | `#ff5ba8` | "Featured" flags and highlights only. From the dumbbell ring.                                  |
 | `room-link`      | `#4d8dff` | Inline links in prose.                                                                         |
+| `room-well`      | `#0f0d1e` | Ground of a diagram or media area set into a surface.                                          |
+| `room-danger`    | `#ff8272` | Blocked or failed, in the case study demos.                                                    |
+| `room-warning`   | `#ffc46b` | Waiting on a person, in the case study demos.                                                  |
 
 Hairlines keep their alpha and stay plain custom properties, because Tailwind
 would flatten them into opaque utilities:

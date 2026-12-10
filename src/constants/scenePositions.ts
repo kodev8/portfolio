@@ -117,9 +117,9 @@ export interface SceneItemData extends SceneItemProps {
 export const itemData: Record<string, SceneItemData> = {
   rubik: {
     clickableProps: {
-      position: [-0.15, 1.8, -2.4],
+      position: [-3, 1.8, 0.6],
       clickableOffset: [0, -0.11, 0],
-      viewableOffset: [-0.5, 0.2, 0.5],
+      viewableOffset: [0.5, 0.2, 0.5],
       ringScale: 0.25,
       color: "#e67f02",
       speechOffset: [0, 0.4, 0],
@@ -214,6 +214,32 @@ export const itemData: Record<string, SceneItemData> = {
     speechDirection: "down",
     color: "#ff0000",
     name: "trinidad",
+  },
+
+  trophy: {
+    position: [-1.8, 3.7, -3],
+    rotation: [0, Math.PI / 2, 0],
+    scale: 0.5,
+    clickableOffset: [0, 0.02, 0],
+    ringScale: 0.3,
+    viewableOffset: [-0.15, 0.2, 0.75],
+    color: "#ffd700",
+    speechOffset: [0, 1.4, 0],
+    speechDirection: "down",
+    name: "trophy",
+  },
+
+  armando: {
+    position: [-0.15, 1.7, -2.4],
+    rotation: [0, 0, 0],
+    scale: 1.6,
+    clickableOffset: [0, 0.02, 0],
+    ringScale: 0.26,
+    viewableOffset: [-0.5, 0.2, 0.5],
+    color: "#a3ff12",
+    speechOffset: [0, 1.1, 0],
+    speechDirection: "down",
+    name: "armando",
   },
 
   purposeText: {

@@ -260,6 +260,8 @@ const assetsPaths = {
       rubik: `${BUCKET_URL}/models/hero/rubik.glb`,
       spiderman: `${BUCKET_URL}/models/hero/spiderman.glb`,
       ttflag: `${BUCKET_URL}/models/hero/ttflag.glb`,
+      trophy: `${BUCKET_URL}/models/hero/trophy.glb`,
+      armando: `${BUCKET_URL}/models/hero/armando.glb`,
     },
     skills: {
       aws: `${BUCKET_URL}/models/skills/aws.glb`,
@@ -569,6 +571,16 @@ const aboutMe: Record<string, Translated> = {
   lego: {
     en: "I recently built a Lego Spiderman that I got at a Christmas market here in Paris. I enjoy the simple yet satisfying puzzles Lego provides, whether solo or with friends—it's a fun and relaxing activity.",
     fr: "Je construis récemment un Lego Spiderman que j'ai acheté à un marché de Noël ici à Paris. J'apprécie les puzzles simples mais satisfaisants que Lego offre, que ce soit en solo ou avec des amis—c'est une activité amusante et relaxante.",
+  },
+
+  trophy: {
+    en: "The World Cup, football's biggest prize! My friends bought me this 2,842-piece Lego set for my birthday, and it took me 12 hours straight to build. PS: Trinidad and Tobago made it to the 2006 edition in Germany, and the ball on my floor is the match ball from that tournament.",
+    fr: "La Coupe du monde, le plus grand trophée du football ! Mes amis m'ont offert ce Lego de 2 842 pièces pour mon anniversaire, et il m'a fallu 12 heures d'affilée pour le construire. PS : Trinité-et-Tobago s'est qualifiée pour l'édition 2006 en Allemagne, et le ballon posé par terre est le ballon officiel de ce tournoi.",
+  },
+
+  armando: {
+    en: "Meet Armando, my pothos! He keeps me company at my desk while I code. I received him as a gift from my friend, and he's been a great addition to my workspace. I enjoy taking care of him and watching him grow.",
+    fr: "Voici Armando, mon pothos ! Il me tient compagnie à mon bureau pendant que je code. C'est un cadeau d'une amie, et il a vraiment embelli mon espace de travail. J'aime prendre soin de lui et le regarder grandir.",
   },
 
   trinidad: {

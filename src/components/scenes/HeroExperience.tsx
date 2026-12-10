@@ -12,6 +12,8 @@ import { Suspense } from "react";
 import Clickable from "../models/Clickable";
 import { Football } from "../models/Football";
 import { Ttflag } from "../models/Ttflag";
+import { Trophy } from "../models/Trophy";
+import { Armando } from "../models/Armando";
 import { Text3D } from "@react-three/drei";
 import { useMedia } from "../../context/MediaContext";
 import { useHero } from "../../context/HeroContext";
@@ -107,6 +109,16 @@ const SceneContent = () => {
         {/* TT Flag */}
         <Clickable {...itemData.ttflag}>
           <Ttflag scale={itemData.ttflag.scale} />
+        </Clickable>
+
+        {/* World Cup trophy */}
+        <Clickable {...itemData.trophy}>
+          <Trophy scale={itemData.trophy.scale} />
+        </Clickable>
+
+        {/* Armando the plant */}
+        <Clickable {...itemData.armando}>
+          <Armando scale={itemData.armando.scale} />
         </Clickable>
 
         <Text3D

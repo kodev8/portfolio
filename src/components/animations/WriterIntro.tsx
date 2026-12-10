@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { motion, useAnimation } from "motion/react";
 import { useNav } from "../../context/NavContext";
 import "./WriterIntro.css";
@@ -7,6 +7,35 @@ import { cn } from "../../utils";
 import { assetsPaths, introText } from "../../constants";
 import { useLanguage } from "../../context/LanguageContext";
 import { useMotion } from "../../context/MotionContext";
+
+const SEEN_KEY = "intro-seen";
+
+const hasSeenIntro = () => {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) !== null;
+  } catch {
+    // Private mode and blocked storage both throw on access.
+    return false;
+  }
+};
+
+const rememberIntro = () => {
+  try {
+    window.localStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    // Seeing the intro again is better than breaking the page.
+  }
+};
+
+// About three seconds end to end.
+const TYPE_MS = 80;
+const HOLD_MS = 250;
+const FLIP_MS = 350;
+const DELETE_MS = 70;
+const BRACKET_STEP = 4;
+const FRAME_MS = 16;
+const BRACKETS_HOLD_MS = 150;
+const FLIGHT_SECONDS = 0.5;
 
 export default function WriterIntro() {
   const containerControls = useAnimation();
@@ -25,10 +54,11 @@ export default function WriterIntro() {
   const { language } = useLanguage();
   const { motion: motionPref } = useMotion();
 
-  // The intro runs for several seconds before the rest of the page mounts.
+  // The intro runs for a few seconds before the rest of the page mounts.
   // Let people past it, and skip it outright for anyone who has asked for
   // reduced motion.
   const cancelled = useRef(false);
+  const [skipped, setSkipped] = useState(false);
 
   const skipIntro = useCallback(() => {
     // Revealing the page is not enough on its own: the sequence is a chain of
@@ -49,27 +79,34 @@ export default function WriterIntro() {
     setRightBracketProgress(1);
     setLeftBracketFill("#ffffff");
     setRightBracketFill("#ffffff");
+    setSkipped(true);
+  }, [setAnimationComplete]);
 
-    // Park the mark where the flight would have left it, with no transition.
+  // Park the mark where the flight would have left it, with no transition.
+  // After the render rather than inside skipIntro: the position depends on the
+  // mark's width, which until then is however much had been typed.
+  useLayoutEffect(() => {
     const logo = logoRef.current;
     const container = containerRef.current;
-    if (logo && container) {
-      const scaleFactor = 0.5;
-      const rect = logo.getBoundingClientRect();
-      const containerRect = container.getBoundingClientRect();
-      void containerControls.start({
-        scale: scaleFactor,
-        left: rect.left - (containerRect.width * scaleFactor) / 2,
-        top: rect.top - (containerRect.height * scaleFactor) / 2,
-        x: 0,
-        y: 0,
-        transition: { duration: 0 },
-      });
-    }
-  }, [setAnimationComplete, containerControls, logoRef]);
+    if (!skipped || !logo || !container) return;
+    const scaleFactor = 0.5;
+    const rect = logo.getBoundingClientRect();
+    containerControls.set({
+      scale: scaleFactor,
+      left: rect.left - (container.offsetWidth * scaleFactor) / 2,
+      top: rect.top - (container.offsetHeight * scaleFactor) / 2,
+      x: 0,
+      y: 0,
+    });
+  }, [skipped, containerControls, logoRef]);
 
   useEffect(() => {
-    if (motionPref === "reduced" && !animationComplete) skipIntro();
+    if (animationComplete) rememberIntro();
+  }, [animationComplete]);
+
+  useEffect(() => {
+    if (animationComplete) return;
+    if (motionPref === "reduced" || hasSeenIntro()) skipIntro();
   }, [motionPref, animationComplete, skipIntro]);
 
   useEffect(() => {
@@ -104,61 +141,57 @@ export default function WriterIntro() {
 
   useEffect(() => {
     const animationSequence = async () => {
-      if (animationComplete) return;
       const stop = () => cancelled.current;
+      // Skipped on arrival: not a frame of it should run.
+      if (animationComplete || stop()) return;
       const audio = new Audio(assetsPaths.sounds.click);
       audio.volume = 0.1;
+      // Never awaited: the page must not depend on a sound finishing.
+      const click = () => {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      };
       setIsAnimating(true);
       const fullText = "Kalev K";
       for (let i = 0; i < fullText.length; i++) {
         if (stop()) return;
         setDisplayText((prev) => prev + fullText[i]);
-        audio.currentTime = 0;
-        try {
-          await audio.play();
-        } catch {
-          // console.error("Error playing audio:", error);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 150));
+        click();
+        await new Promise((resolve) => setTimeout(resolve, TYPE_MS));
       }
 
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, HOLD_MS));
       setShowCursor(false);
       setIsLastKFlipped(true);
-      await new Promise((resolve) => setTimeout(resolve, 600));
+      await new Promise((resolve) => setTimeout(resolve, FLIP_MS));
       for (let i = 0; i < "alev ".length; i++) {
         if (stop()) return;
         setDisplayText((prev) => prev.slice(0, -2) + prev.slice(-1));
-        audio.currentTime = 0;
-        try {
-          await audio.play();
-        } catch {
-          // console.error("Error playing audio:", error);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 150));
+        click();
+        await new Promise((resolve) => setTimeout(resolve, DELETE_MS));
       }
       // "K" and "ꓘ"
       setShowBrackets(true);
 
       const animateLeftBracket = async () => {
-        for (let i = 0; i <= 100; i += 2) {
+        for (let i = 0; i <= 100; i += BRACKET_STEP) {
           if (stop()) return;
           setLeftBracketProgress(i / 100);
           // approx 60fps
-          await new Promise((resolve) => setTimeout(resolve, 16));
+          await new Promise((resolve) => setTimeout(resolve, FRAME_MS));
         }
         setLeftBracketFill("#ffffff");
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await new Promise((resolve) => setTimeout(resolve, BRACKETS_HOLD_MS));
       };
 
       const animateRightBracket = async () => {
-        for (let i = 0; i <= 100; i += 2) {
+        for (let i = 0; i <= 100; i += BRACKET_STEP) {
           if (stop()) return;
           setRightBracketProgress(i / 100);
-          await new Promise((resolve) => setTimeout(resolve, 16));
+          await new Promise((resolve) => setTimeout(resolve, FRAME_MS));
         }
         setRightBracketFill("#ffffff");
-        await new Promise((resolve) => setTimeout(resolve, 800));
+        await new Promise((resolve) => setTimeout(resolve, BRACKETS_HOLD_MS));
       };
 
       // run both animations concurrently
@@ -183,7 +216,7 @@ export default function WriterIntro() {
           top: rect.top - (containerRect.height * scaleFactor) / 2,
           x: 0,
           y: 0,
-          transition: { duration: 0.8, ease: "easeInOut" },
+          transition: { duration: FLIGHT_SECONDS, ease: "easeInOut" },
         });
       }
 
@@ -294,7 +327,7 @@ export default function WriterIntro() {
             }}
             animate={{
               rotateY: isLastKFlipped ? 180 : 0,
-              transition: { duration: 0.6, ease: "easeInOut" },
+              transition: { duration: FLIP_MS / 1000, ease: "easeInOut" },
             }}
           >
             {lastChar}

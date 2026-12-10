@@ -79,10 +79,7 @@ running before a deploy rather than on every commit.
 
 Headless Chromium needs two shims, both in the harness rather than the app:
 SwiftShader for the hero canvas (no GPU), and a resolved
-`HTMLMediaElement.play()` (no audio device — the writer intro awaits it).
+`HTMLMediaElement.play()` (no audio device).
 
 `tests/e2e/intro-resilience.spec.ts` deliberately runs without that second
-shim. Two of its cases pass; the third is marked `test.fail()` because a
-`play()` promise that never settles strands the site at `opacity-0`. When that
-is fixed the test will start passing and the run will fail until the
-annotation is removed.
+shim, to check that the intro reveals the page however its sound fails.

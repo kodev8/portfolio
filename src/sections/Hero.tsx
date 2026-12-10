@@ -172,6 +172,17 @@ const Hero = () => {
                 </p>
               </div>
             </HighLightProvider>
+            {!isRoomOpen && (
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <span className="flex items-center gap-2.5 text-sm text-room-hi">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full bg-room-accent"
+                  />
+                  {heroWords.openToWork[language]}
+                </span>
+              </div>
+            )}
           </div>
         </header>
         <span className="col-span-1 hidden xl:block"></span>

@@ -68,6 +68,35 @@ test.describe("skip intro", () => {
     expect(settled.startsWith("KK|")).toBe(true);
   });
 
+  test("plays once, and not again for a returning visitor", async ({ page }) => {
+    await page.goto("/");
+    await skip(page).click();
+    await expect(page.locator("main")).toHaveClass(/opacity-100/, { timeout: 3_000 });
+
+    await page.reload();
+
+    await expect(page.locator("main")).toHaveClass(/opacity-100/, { timeout: 1_500 });
+    await expect(skip(page)).toHaveCount(0);
+  });
+
+  test("parks the logo in the same place however the intro ended", async ({ page }) => {
+    const logoLeft = () =>
+      page.evaluate(() =>
+        Math.round(
+          document.querySelector(".logo-container")!.getBoundingClientRect().left
+        )
+      );
+
+    await page.goto("/");
+    await expect(page.locator("main")).toHaveClass(/opacity-100/, { timeout: 15_000 });
+    const afterPlaying = await logoLeft();
+
+    await page.reload();
+    await expect(page.locator("main")).toHaveClass(/opacity-100/, { timeout: 1_500 });
+    await page.waitForTimeout(500);
+    expect(Math.abs((await logoLeft()) - afterPlaying)).toBeLessThanOrEqual(2);
+  });
+
   test("still plays the intro at full motion", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(1_200);

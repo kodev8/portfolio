@@ -496,6 +496,10 @@ const heroWords: Record<string, Translated> = {
     en: "cloud engineering and network security.",
     fr: "l'ingénierie cloud et la sécurité réseau.",
   },
+  openToWork: {
+    en: "Open to software engineering roles in Paris",
+    fr: "À l'écoute d'un poste d'ingénieur logiciel à Paris",
+  },
   viewProjects: {
     en: "View my projects",
     fr: "Voir mes projets",

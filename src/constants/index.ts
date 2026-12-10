@@ -334,7 +334,7 @@ const assetsPaths = {
 
 // contact info
 const contactInfo = {
-  email: "kalev-giovanni.keil@epita.fr",
+  email: "contact@kalevkeil.com",
   github: "https://github.com/kodev8",
   linkedin: "https://linkedin.com/in/kalev-keil",
   resume: assetsPaths.files.resume,
@@ -469,8 +469,8 @@ const heroWords: Record<string, Translated> = {
     fr: "un développeur full-stack basé à Paris, France.",
   },
   currently: {
-    en: "I'm currently an intern at",
-    fr: "Je suis actuellement un stagiaire à",
+    en: "I'm currently working at",
+    fr: "Je travaille actuellement chez",
   },
   lookingFor: {
     en: "looking for a full-time internship",
@@ -769,8 +769,8 @@ const expWorkCards: ExperienceCard[] = [
     imgScale: 0.8,
     iconPath: assetsPaths.images.logos.noways_icon,
     title: {
-      en: "Software Engineer Intern",
-      fr: "Stagiaire Ingénieur Logiciel",
+      en: "Software Engineer",
+      fr: "Ingénieur Logiciel",
     },
     date: {
       en: "July 2025 - Present",
@@ -919,8 +919,8 @@ const expEducationCards: ExperienceCard[] = [
       fr: "EPITA - École pour l'Informatique et les Technologies Avancées",
     },
     date: {
-      en: "September 2022 - Present",
-      fr: "Septembre 2022 - Présent",
+      en: "September 2022 - April 2026",
+      fr: "Septembre 2022 - Avril 2026",
     },
     details: {
       en: [
@@ -930,8 +930,8 @@ const expEducationCards: ExperienceCard[] = [
       ],
       fr: [
         "Complété un cursus complet en informatique, y compris la programmation, les structures de données, les algorithmes et l'ingénierie logicielle.",
-        "Gagné des compériences pratiques grâce à divers projets et stages.",
-        "Développé des compériences en résolution de problèmes et une solide base en principes de l'informatique.",
+        "Acquis une expérience pratique grâce à divers projets et stages.",
+        "Développé des compétences en résolution de problèmes et une solide base en principes de l'informatique.",
       ],
     },
   },

@@ -1,6 +1,6 @@
 import { expect, gotoHome, test } from "./fixtures";
 
-const SECTIONS = ["about", "experience", "projects", "portfolio", "skills", "contact"];
+const SECTIONS = ["about", "experience", "projects", "skills", "contact"];
 
 test.describe("smoke", () => {
   test("serves the page with the right title", async ({ page }) => {

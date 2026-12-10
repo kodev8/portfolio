@@ -23,6 +23,11 @@ const LanguageProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  // Screen readers pick their pronunciation from this.
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   const updateLanguage = (newLanguage: Language) => {
     setLanguage(newLanguage);
     localStorage.setItem("language", newLanguage);

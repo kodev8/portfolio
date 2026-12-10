@@ -18,6 +18,26 @@ const bucketUrlInHtml = (): Plugin => ({
   transformIndexHtml: (html) => html.replaceAll("%BUCKET_URL%", BUCKET_URL),
 });
 
+const SITE_URL = "https://kalevkeil.com";
+
+/**
+ * Link previews are fetched by other sites, which cannot resolve a path, so
+ * the bundled image needs the full address. Vite fills in hashed asset names
+ * after every transformIndexHtml hook, which leaves the finished bundle.
+ */
+const absoluteSocialImage = (): Plugin => ({
+  name: "absolute-social-image",
+  enforce: "post",
+  generateBundle: (_options, bundle) => {
+    const page = bundle["index.html"];
+    if (page?.type !== "asset") return;
+    page.source = String(page.source).replace(
+      /(property="og:image"\s+content=")\//,
+      `$1${SITE_URL}/`
+    );
+  },
+});
+
 // https://vite.dev/config/
 // Hosts allowed to reach the dev/preview server through a tunnel. Vite
 // rejects any Host header it does not recognise, which is what "Blocked
@@ -36,7 +56,7 @@ export default defineConfig({
     host: true,
     allowedHosts: TUNNEL_HOSTS,
   },
-  plugins: [react(), tailwindcss(), bucketUrlInHtml()],
+  plugins: [react(), tailwindcss(), bucketUrlInHtml(), absoluteSocialImage()],
   // publicDir and the index.html rewrite read process.env, while app code
   // reads Vite's own .env loading. Those are two sources that can disagree —
   // `VITE_MODE=production npm run build` switched the config but not the app.

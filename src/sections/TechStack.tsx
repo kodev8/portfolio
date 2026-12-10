@@ -29,15 +29,16 @@ import type { TechStackGroup } from "../types";
 
 const TechList2d = memo(({ group }: { group: TechStackGroup }) => {
   return (
-    <div className="grid grid-cols-2 flex-wrap items-center justify-start gap-x-16 gap-y-4 md:flex lg:my-auto">
+    <div className="grid w-full grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-4 lg:my-auto lg:grid-cols-3 xl:grid-cols-4">
       {group.icons.map((icon) => (
-        <div key={icon.name} className="flex flex-col items-center justify-center">
+        <div key={icon.name} className="flex min-w-0 flex-col items-center gap-2">
           <img
             src={icon.imgPath}
             alt={icon.name}
-            className="aspect-auto max-h-16 rounded-md"
+            // One box for every logo: their files range from square to 3:1.
+            className="h-14 w-full max-w-24 rounded-md object-contain"
           />
-          <h3 className="text-center text-sm font-semibold text-white-50 md:text-base">
+          <h3 className="text-center text-sm font-semibold text-white-50">
             {icon.name}
           </h3>
         </div>

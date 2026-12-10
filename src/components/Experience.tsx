@@ -56,9 +56,11 @@ const Experience = ({ cards }: ExperienceProps) => {
         {
           scaleY: 1,
           ease: "none",
-          transformOrigin: "top top",
+          transformOrigin: "center top",
           scrollTrigger: {
-            trigger: line,
+            // The job rather than the line: the line starts with no height, and
+            // once drawn runs far past the job it belongs to.
+            trigger: line.parentElement,
             start: "top 85%",
             end: "bottom 55%",
             scrub: true,

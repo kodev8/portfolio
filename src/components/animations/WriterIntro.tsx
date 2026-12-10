@@ -4,7 +4,8 @@ import { useNav } from "../../context/NavContext";
 import "./WriterIntro.css";
 import { useAnimation as useAnimationContext } from "../../context/AnimationContext";
 import { cn } from "../../utils";
-import { assetsPaths, introText } from "../../constants";
+import { assetsPaths, introText, orderedProjects } from "../../constants";
+import { projectFromHash } from "../../utils/caseStudyLink";
 import { useLanguage } from "../../context/LanguageContext";
 import { useMotion } from "../../context/MotionContext";
 
@@ -106,7 +107,10 @@ export default function WriterIntro() {
 
   useEffect(() => {
     if (animationComplete) return;
-    if (motionPref === "reduced" || hasSeenIntro()) skipIntro();
+    // Someone who followed a link to a case study came for that, not the intro.
+    const followedLink =
+      projectFromHash(orderedProjects, window.location.hash) !== null;
+    if (motionPref === "reduced" || followedLink || hasSeenIntro()) skipIntro();
   }, [motionPref, animationComplete, skipIntro]);
 
   useEffect(() => {

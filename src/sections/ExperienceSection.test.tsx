@@ -10,6 +10,7 @@ import {
   expEducationCards,
   expWorkCards,
   experienceTabs,
+  experienceText,
 } from "../constants";
 
 const renderSection = () => {
@@ -49,6 +50,12 @@ describe("ExperienceSection", () => {
   it("lists the work cards first", () => {
     renderSection();
     expect(screen.getByText(expWorkCards[0].title.en)).toBeInTheDocument();
+  });
+
+  it("links a job to its case study, and only where there is one", () => {
+    renderSection();
+    const links = screen.getAllByRole("link", { name: experienceText.caseStudy.en });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["#noways"]);
   });
 
   it("swaps content when a different tab is picked", async () => {

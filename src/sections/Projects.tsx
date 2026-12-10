@@ -8,6 +8,7 @@ import { orderedProjects, projectFilterText, showCaseHeader } from "../constants
 import { useLanguage } from "../context/LanguageContext";
 import { useMotion } from "../context/MotionContext";
 import { useNav } from "../context/NavContext";
+import { projectFromHash } from "../utils/caseStudyLink";
 import {
   countByFilter,
   filterProjects,
@@ -35,7 +36,9 @@ const Projects = () => {
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(() =>
+    projectFromHash(orderedProjects, window.location.hash)
+  );
 
   /**
    * Narrowing the grid makes the section shorter, which pulls everything below
@@ -65,11 +68,47 @@ const Projects = () => {
     setShown(PAGE_SIZE);
   }, [filter, query]);
 
+  // Arriving on a case study link leaves the visitor here once they close it,
+  // rather than back at the top of a page they never saw.
+  useEffect(() => {
+    if (projectFromHash(orderedProjects, window.location.hash) === null) return;
+    sectionRef.current?.scrollIntoView({ block: "start" });
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const index = projectFromHash(orderedProjects, window.location.hash);
+      if (index === null) return;
+      // The index counts every project, so a narrowed grid has to widen first.
+      setFilter("all");
+      setQuery("");
+      setOpenIndex(index);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  // An open case study can be copied straight out of the address bar.
+  const openCaseStudy =
+    openIndex === null ? undefined : matches[openIndex]?.project.caseStudy;
+  useEffect(() => {
+    const { hash, pathname, search } = window.location;
+    const linked = projectFromHash(orderedProjects, hash) !== null;
+    if (!openCaseStudy && !linked) return;
+    const next = openCaseStudy ? `#${openCaseStudy}` : "";
+    if (hash === next) return;
+    window.history.replaceState(window.history.state, "", pathname + search + next);
+  }, [openCaseStudy]);
+
   const visible = matches.slice(0, shown);
   const remaining = matches.length - visible.length;
 
   return (
-    <section id="projects" ref={sectionRef} className="content-section clear-sticky-header main-section">
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="content-section clear-sticky-header main-section"
+    >
       <div className="flex w-full flex-col">
         <TitleHeader
           index="03"

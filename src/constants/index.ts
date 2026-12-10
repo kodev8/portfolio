@@ -9,13 +9,16 @@ import {
   FaDownload,
   FaMailBulk,
 } from "react-icons/fa";
+import nowaysThumbnail from "../assets/noways-thumbnail.svg";
 import terraformImage from "../assets/terraform.svg";
 import terraformModel from "../assets/terraform.glb?url";
 import type {
+  CaseStudyText,
   Credit,
   ExperienceCard,
   ExperienceTab,
   HeroWord,
+  Language,
   NavBarImage,
   NavLink,
   Project,
@@ -500,6 +503,10 @@ const heroWords: Record<string, Translated> = {
     en: "Open to software engineering roles in Paris",
     fr: "À l'écoute d'un poste d'ingénieur logiciel à Paris",
   },
+  viewCaseStudy: {
+    en: "See what I built at Noways",
+    fr: "Voir ce que j'ai construit chez Noways",
+  },
   viewProjects: {
     en: "View my projects",
     fr: "Voir mes projets",
@@ -761,10 +768,15 @@ const experienceText: Record<string, Translated> = {
     en: "Details",
     fr: "Détails",
   },
+  caseStudy: {
+    en: "See the case study",
+    fr: "Voir l'étude de cas",
+  },
 };
 
 const expWorkCards: ExperienceCard[] = [
   {
+    caseStudy: "noways",
     logoPath: assetsPaths.images.logos.noways_logo,
     imgScale: 0.8,
     iconPath: assetsPaths.images.logos.noways_icon,
@@ -782,12 +794,16 @@ const expWorkCards: ExperienceCard[] = [
     },
     details: {
       en: [
-        "Implementation of the network digital twin to optimize network and cloud performance and security",
-        "Creating a ci/cd pipeline tool to automate the deployment of cloud infrastructure and network security solutions",
+        "Built the network reachability simulator for major hyperscalers (AWS, GCP, Azure), and scaled its attack-path analysis to millions of pairs, cutting a full run from days to under 2 hours.",
+        "Built an in-house data lake for a flow-log ingestion and analysis pipeline that turns raw network traffic into application dependencies and flags undeclared outside parties, cutting log storage 24x.",
+        "Built a zero-shot LLM pipeline that maps cloud resources to business applications, matching a reference mapping with 98% accuracy.",
+        "Built a shift-left CI/CD validation tool that detects when a planned Terraform change opens a new exposure.",
       ],
       fr: [
-        "Implémentation du twin numérique de réseau pour optimiser les performances et la sécurité du réseau et du cloud",
-        "Création d'un outil de pipeline ci/cd pour automatiser le déploiement de l'infrastructure cloud et des solutions de sécurité réseau",
+        "Développement du simulateur d'accessibilité réseau pour les principaux hyperscalers (AWS, GCP, Azure), et passage à l'échelle de son analyse des chemins d'attaque à des millions de paires, d'une durée de plusieurs jours à moins de 2 heures.",
+        "Développement d'un data lake interne pour un pipeline de journaux réseau qui transforme le trafic brut en dépendances applicatives et signale les tiers non déclarés, avec 24 fois moins de stockage.",
+        "Développement d'un pipeline LLM zero-shot qui associe les ressources cloud aux applications métier, concordant à 98 % avec une association de référence.",
+        "Création d'un outil de validation CI/CD qui détecte lorsqu'un changement Terraform prévu crée une nouvelle exposition.",
       ],
     },
   },
@@ -1161,6 +1177,37 @@ const showCaseHeader: SectionHeader = {
   },
 };
 const projects: Project[] = [
+  // Proprietary: no repository, site or client screenshot to show, so the
+  // dialog opens a written case study with playable demos instead.
+  {
+    id: 14,
+    title: "Noways: Cloud Digital Twin",
+    category: "professional",
+    featured: true,
+    caseStudy: "noways",
+    desc: {
+      en: "A digital model of a company's whole infrastructure (cloud, on-premises, enterprise architecture) that allows for risk analysis, stress testing and visualization of cloud dependencies without touching the production systems.",
+      fr: "Un modèle digital de toute l'infrastructure d'une entreprise (cloud, on-premises, architecture d'entreprise) qui permet une analyse de risque, des tests de charge et une visualisation des dépendances cloud sans toucher les systèmes de production.",
+    },
+    stack: [
+      "Python",
+      "Terraform",
+      "AWS",
+      "GCP",
+      "Azure",
+      "Rust",
+      "PostgreSQL",
+      "TimescaleDB",
+      "dbt",
+      "FastAPI",
+      "DuckDB",
+      "vLLM",
+      "Docker",
+      "React",
+      "TypeScript",
+    ],
+    thumbnail: nowaysThumbnail,
+  },
   // Client work. Neither repository is public, so neither carries a githubUrl
   // or a readmeUrl — the live site is the only thing to link.
   {
@@ -1220,6 +1267,7 @@ const projects: Project[] = [
       "Tailwind CSS",
       "Neo4j",
       "MongoDB",
+      "TimescaleDB",
       "Shadcn/UI",
     ],
     videoPath: assetsPaths.videos.projects.statroom,
@@ -1411,6 +1459,756 @@ const projectDialogText = {
     fr: "Les flèches changent de projet · Échap ferme",
   },
   position: { en: "of", fr: "sur" },
+};
+
+// ---------------------------------- CASE STUDY ----------------------------------
+
+/** Typed per language, so a string missing from one fails the build. */
+const caseStudyText: Record<Language, CaseStudyText> = {
+  en: {
+    intro:
+      "Noways models a company's whole infrastructure so teams can query it, run simulations and stress tests, and identify risks. These are small versions of three parts I built. Pick one and try it.",
+    demoNote:
+      "The cloud shown is a made-up example, not client data. No proprietary code is used in these demos.",
+    closing:
+      "Proprietary product, so the code is not public. Happy to walk through the design in an interview.",
+    contact: "Contact me",
+    features: {
+      reachability: {
+        title: "What could connect?",
+        text: "Network simulator and attack paths",
+      },
+      traffic: {
+        title: "What really talks?",
+        text: "Traffic pipeline and outside parties",
+      },
+      mapping: {
+        title: "Which business app is it?",
+        text: "AI matching with human review",
+      },
+    },
+    builtTitle: "How I built it",
+    built: {
+      simulator: {
+        title: "Reachability simulator",
+        text: "Traces any connection hop by hop across major hyperscalers (AWS, GCP, Azure), with the reason each hop passed or stopped. Tested on real networks.",
+      },
+      attackPaths: {
+        title: "Attack paths",
+        text: "Finds internet exposure, data leak routes and how an attacker could move between machines, across millions of pairs.",
+      },
+      changeGuardian: {
+        title: "Change Guardian",
+        text: "Reads a Terraform plan and fails the pull request if it opens a new exposure. Runs on GitHub Actions, GitLab CI and Azure Pipelines.",
+      },
+      trafficPipeline: {
+        title: "Traffic pipeline",
+        text: "Merges duplicate flow logs, follows traffic through NAT and load balancers, and ties each address to a machine and its app.",
+      },
+      outsideParties: {
+        title: "Outside parties",
+        text: "Lets teams declare the companies they exchange data with, then flags any they did not. Built from data model to UI.",
+      },
+      matching: {
+        title: "Search and ranking",
+        text: "Keyword and vector search shortlist the likely apps, then a re-ranker puts the best first.",
+      },
+      review: {
+        title: "Model and human review",
+        text: "A self-hosted language model on GPUs picks the app and says why. Policy decides what a person must check.",
+      },
+      inventory: {
+        title: "Cloud inventory",
+        text: "50+ resource families, collected as one dependency graph.",
+      },
+      findings: {
+        title: "Security findings",
+        text: "Nightly checks that track every issue over time.",
+      },
+    },
+    overview: {
+      title: "How it fits together",
+      twin: { title: "Digital twin", text: "One model of the whole cloud." },
+    },
+    reachability: {
+      title: "Can traffic get from A to B?",
+      lead: "Answered from configuration alone, without sending a packet. Break the network and see what opens up.",
+      stats: [
+        { value: "100+", label: "test scenarios on real cloud networks" },
+        { value: "Days to under 2 h", label: "for a full attack-path run" },
+      ],
+      shopNetwork: "Shop network",
+      analyticsNetwork: "Analytics",
+      from: "From",
+      to: "To",
+      port: "Port",
+      nodes: {
+        internet: "Internet",
+        gateway: "Gateway",
+        loadBalancer: "Load balancer",
+        webServer: "Web server",
+        nat: "NAT",
+        database: "Orders database",
+        peering: "Peering",
+        analyticsJob: "Analytics job",
+      },
+      ports: { 443: "443, web", 22: "22, SSH admin", 5432: "5432, database" },
+      presets: {
+        shopper: "A shopper opens the site",
+        ssh: "Someone opens SSH",
+        publicDatabase: "Database gets a public IP",
+        analytics: "Analytics calls out",
+      },
+      settings: {
+        sshOpen: "Allow SSH to web server from anywhere",
+        databasePublic: "Give database a public IP",
+        databaseFirewallOpen: "Open database firewall to everyone",
+        peered: "Connect the two networks (peering)",
+        nat: "NAT for outbound traffic",
+      },
+      reasons: {
+        analyticsNotPublic:
+          "The analytics job has no public IP, so the internet has no route to it.",
+        databaseNotPublic:
+          "The database has no public IP, so the internet has no route to it.",
+        entersNetwork: "Public address found, traffic enters the network.",
+        loadBalancerForwards: "Listens on 443 and forwards to the web server.",
+        peeringNotTransitive:
+          "Peering is not transitive: this network cannot borrow its neighbour's way out.",
+        noInternetRoute: "This network has no route to the internet.",
+        noNat: "No public IP and no NAT, so there is no way out.",
+        natTranslates: "Private address translated to a public one.",
+        defaultRoute: "Default route leads to the internet.",
+        outboundAllowed: "Outbound traffic is allowed by default.",
+        notConnected: "The two networks are not connected, so there is no route.",
+        peeringRoute: "Peering route found between the two networks.",
+        openToAll: "Firewall allows it from anywhere.",
+        allowsLoadBalancer: "Firewall allows 443 from the load balancer.",
+        allowsSameNetwork: "Firewall allows 443 inside this network.",
+        allowsWebServer: "Firewall allows the web server on 5432.",
+        allowsShopNetwork: "Firewall allows 443 from the shop network.",
+        firewallDenies: "Firewall has no rule allowing this port from here.",
+        databaseFirewallClosed:
+          "The public IP makes it reachable, but its firewall only lets the web server in.",
+        databaseFirewallBlocksPeer:
+          "Peering connects the two networks, but the database firewall only lets the web server in.",
+      },
+      allowed: "Traffic gets through",
+      same: "Pick two different places",
+      blockedAt: "Blocked at",
+      attackTitle: "Attack path to the database",
+      attackNone: "None found.",
+      attackNoneDetail: "The public site on 443 is expected.",
+      gateTitle: "Pipeline check on your changes",
+      gateFails: "Fails.",
+      gatePasses: "Passes.",
+      gateExposed: "Newly exposed to the internet:",
+      onPort: "on port",
+      gateNoChange: "No changes yet.",
+      gateSafeChange: "Your changes open no new exposure.",
+      firewall: {
+        titles: {
+          webServer: "Web server firewall",
+          database: "Database firewall",
+          analyticsJob: "Analytics job firewall",
+        },
+        rules: "ingress rules",
+        ingress: "Rules for incoming traffic",
+        toggle: "Show firewalls",
+        openOnMap: "Click the brick wall on the map to open it.",
+        openBelowMap: "Open it with the checkbox below the map.",
+        shopNetwork: "Shop network",
+        anyone: "Anyone",
+        anythingElse: "Anything else",
+        allowed: "Allowed",
+        blocked: "Blocked",
+      },
+      mapLabel: "Network map",
+    },
+    traffic: {
+      title: "Who is this traffic really with?",
+      lead: "Cloud logs list raw addresses, often several times for one conversation. The pipeline merges them, names both ends and checks outside parties against the declared list.",
+      stats: [{ value: "24x", label: "less log storage" }],
+      stages: [
+        {
+          title: "Raw logs",
+          text: "Ten records, addresses only. Some repeat, and the NAT looks like a sender.",
+        },
+        {
+          title: "Merge",
+          text: "Repeats removed and both halves joined: ten records become five conversations.",
+        },
+        {
+          title: "Name",
+          text: "Each inside address becomes a machine and the app it serves.",
+        },
+        {
+          title: "Check outside",
+          text: "Outside addresses are matched to declared parties.",
+        },
+      ],
+      noneUnknown: "None unknown.",
+      oneUnknown: "One is unknown.",
+      oneWrong: "One is matched to the wrong party.",
+      cloud: "Company cloud",
+      outside: "Outside",
+      nodes: {
+        webServer: "Web server",
+        database: "Orders database",
+        analyticsJob: "Analytics job",
+        nat: "NAT",
+      },
+      apps: {
+        webServer: "Online checkout",
+        database: "Order history",
+        analyticsJob: "Sales reporting",
+      },
+      steps: {
+        removedDuplicate: {
+          title: "Removed a duplicate",
+          text: "The same record was delivered twice.",
+        },
+        pairedViews: {
+          title: "Paired both views",
+          text: "Sender and receiver logged the same conversation.",
+        },
+        checkoutUsesOrders: {
+          title: "Named both ends",
+          text: "Online checkout depends on Order history.",
+        },
+        keptAsIs: { title: "Kept as is", text: "Only the sender logged it." },
+        ordersFeedReporting: {
+          title: "Named both ends",
+          text: "Order history feeds Sales reporting.",
+        },
+        joinedAcrossNat: {
+          title: "Joined across NAT",
+          text: "The NAT hides the real sender, so its record was joined to the web server's.",
+        },
+        namedSender: {
+          title: "Named the sender",
+          text: "It belongs to Online checkout.",
+        },
+      },
+      parties: {
+        payWell: {
+          name: "PayWell",
+          title: "Matched by domain",
+          text: "The address resolves from pay.example, declared as PayWell.",
+        },
+        unknown: {
+          name: "Unknown",
+          title: "No match",
+          text: "No declared domain, range or reverse DNS fits. Someone should find out who this is.",
+        },
+        parcelway: {
+          name: "Parcelway",
+          title: "Matched by IP range",
+          text: "The address falls inside Parcelway's range.",
+        },
+        sharedCdn: {
+          name: "Shared CDN",
+          title: "Recognised a shared address",
+          text: "Many companies sit behind this CDN, so guessing one would mislead.",
+        },
+        wrongPublisher: {
+          name: "Newsly",
+          title: "Matched the wrong party",
+          text: "Newsly uses the same CDN, so its domain resolves here too. The traffic is not theirs.",
+        },
+      },
+      statuses: {
+        declared: "Declared",
+        undeclared: "Undeclared",
+        notCredited: "Not credited",
+        wrongMatch: "Wrong match",
+      },
+      declarePartner: "Declare Parcelway, a delivery partner (203.0.113.64/26)",
+      ignoreCdn: "Ignore addresses shared by a CDN",
+      mapLabel: "Traffic map",
+    },
+    mapping: {
+      title: "Which business app does this belong to?",
+      lead: "Cloud resources have cryptic names. Search finds likely apps, a language model picks one, and a policy decides whether a person must check. Watch one go through, then pick another.",
+      stats: [
+        {
+          value: "98%",
+          label: "match with an existing resource-to-app mapping, no model training",
+        },
+      ],
+      policyQuestion: "What will use these links?",
+      policies: { cost: "Cost report", security: "Security alerts", audit: "Audit" },
+      policyThreshold: {
+        cost: "For a cost report, links scoring 55% or more are automatic.",
+        security: "For security alerts, links scoring 85% or more are automatic.",
+      },
+      policyAudit: "For an audit, a person checks every link.",
+      nothingWaiting: "Nothing waiting for review.",
+      resourceColumn: "Cloud resource",
+      applicationColumn: "Business app",
+      applications: {
+        checkout: "Online checkout",
+        orders: "Order history",
+        reporting: "Sales reporting",
+        payroll: "Staff payroll",
+        support: "Customer support",
+        marketing: "Email marketing",
+        warehouse: "Warehouse stock",
+        website: "Company website",
+      },
+      resources: {
+        api: {
+          seen: "Tag: team=payments",
+          surroundings: "Behind the public load balancer",
+          why: '"chk" matches checkout, and the payments team owns that app.',
+        },
+        cache: {
+          seen: "No tags",
+          surroundings: "Subnet shared by several apps",
+          why: "The name suggests checkout, but nothing else confirms it.",
+        },
+        database: {
+          seen: "Description: customer orders",
+          surroundings: "Private subnet",
+          why: "The description names customer orders directly.",
+        },
+        legacy: {
+          seen: "No tags or description",
+          surroundings: "Same subnet as the orders database",
+          why: "Only a weak hint: it sits on the same subnet as the orders database.",
+        },
+        job: {
+          seen: "Tag: job=sales-summary",
+          surroundings: "Runs every night at 02:00",
+          why: "A nightly sales summary job fits reporting.",
+        },
+        bucket: {
+          seen: "Tag: dept=hr",
+          surroundings: "Private storage",
+          why: "HR owns it, and payroll is the only HR app.",
+        },
+      },
+      statuses: {
+        automatic: "Linked automatically",
+        approved: "Approved by you",
+        rejected: "Rejected by you",
+        review: "Needs a person to check",
+      },
+      approve: "Approve",
+      reject: "Reject",
+      sampleNote: "Scripted replay on sample data. No model runs on this page.",
+      stages: [
+        { title: "Read", text: "Collect every clue the resource gives about itself." },
+        {
+          title: "Search",
+          text: "Two searches, by keyword and by meaning, cut eight apps down to three.",
+        },
+        {
+          title: "Re-rank",
+          text: "A second, slower model scores the three against the clues.",
+        },
+        {
+          title: "Decide",
+          text: "The language model picks one and says why. The clues it used light up.",
+        },
+        {
+          title: "Route",
+          text: "Sure answers link on their own. The rest wait for a person.",
+        },
+      ],
+      clues: {
+        name: "Name",
+        details: "Tags and description",
+        surroundings: "Around it",
+      },
+      searches: { keyword: "keyword", meaning: "meaning" },
+      answer: { app: "app", confidence: "confidence", reason: "reason" },
+      modelName: "Language model answer",
+      replay: "Replay",
+      tray: "Needs a person",
+      review: "Review",
+      mapLabel: "Links between resources and apps",
+    },
+  },
+  fr: {
+    intro:
+      "Noways modélise toute l'infrastructure d'une entreprise pour que les équipes puissent l'interroger, lancer des simulations et des tests de résistance, et identifier les risques. Voici de petites versions de trois éléments que j'ai développés. Choisissez-en un et essayez.",
+    demoNote:
+      "Le cloud présenté est un exemple fictif, sans données client. Aucun code propriétaire n'est utilisé dans ces démos.",
+    closing:
+      "Produit propriétaire : le code n'est pas public. Je vous présenterai volontiers la conception en entretien.",
+    contact: "Me contacter",
+    features: {
+      reachability: {
+        title: "Qui pourrait se connecter ?",
+        text: "Simulateur réseau et chemins d'attaque",
+      },
+      traffic: {
+        title: "Qui communique vraiment ?",
+        text: "Pipeline de trafic et tiers externes",
+      },
+      mapping: {
+        title: "Quelle application métier ?",
+        text: "Association par IA, validée par un humain",
+      },
+    },
+    builtTitle: "Comment je l'ai construit",
+    built: {
+      simulator: {
+        title: "Simulateur d'accessibilité",
+        text: "Suit une connexion étape par étape sur les principaux hyperscalers (AWS, GCP, Azure), en expliquant chaque passage ou blocage. Testé sur de vrais réseaux.",
+      },
+      attackPaths: {
+        title: "Chemins d'attaque",
+        text: "Détecte l'exposition à Internet, les fuites de données possibles et les déplacements d'un attaquant, sur des millions de paires.",
+      },
+      changeGuardian: {
+        title: "Change Guardian",
+        text: "Lit un plan Terraform et fait échouer la pull request si elle crée une exposition. Compatible GitHub Actions, GitLab CI et Azure Pipelines.",
+      },
+      trafficPipeline: {
+        title: "Pipeline de trafic",
+        text: "Fusionne les journaux en double, suit le trafic à travers NAT et répartiteurs de charge, et relie chaque adresse à une machine et à son application.",
+      },
+      outsideParties: {
+        title: "Tiers externes",
+        text: "Permet de déclarer les entreprises avec qui l'on échange des données, puis signale les autres. Du modèle de données à l'interface.",
+      },
+      matching: {
+        title: "Recherche et classement",
+        text: "Les recherches par mots-clés et vectorielle présélectionnent les applications, puis un second modèle place la meilleure en tête.",
+      },
+      review: {
+        title: "Modèle et validation humaine",
+        text: "Un modèle de langage auto-hébergé sur GPU choisit l'application et dit pourquoi. La politique décide ce qu'un humain doit vérifier.",
+      },
+      inventory: {
+        title: "Inventaire cloud",
+        text: "Plus de 50 familles de ressources, collectées en un graphe de dépendances.",
+      },
+      findings: {
+        title: "Constats de sécurité",
+        text: "Des contrôles nocturnes qui suivent chaque problème dans le temps.",
+      },
+    },
+    overview: {
+      title: "Vue d'ensemble",
+      twin: { title: "Jumeau numérique", text: "Un seul modèle de tout le cloud." },
+    },
+    reachability: {
+      title: "Le trafic peut-il aller de A à B ?",
+      lead: "La réponse vient de la configuration seule, sans envoyer un paquet. Cassez le réseau et voyez ce qui s'ouvre.",
+      stats: [
+        { value: "100+", label: "scénarios de test sur de vrais réseaux cloud" },
+        { value: "De jours à moins de 2 h", label: "pour une analyse complète" },
+      ],
+      shopNetwork: "Réseau boutique",
+      analyticsNetwork: "Analyse",
+      from: "De",
+      to: "Vers",
+      port: "Port",
+      nodes: {
+        internet: "Internet",
+        gateway: "Passerelle",
+        loadBalancer: "Répartiteur",
+        webServer: "Serveur web",
+        nat: "NAT",
+        database: "Base commandes",
+        peering: "Peering",
+        analyticsJob: "Tâche d'analyse",
+      },
+      ports: { 443: "443, web", 22: "22, admin SSH", 5432: "5432, base de données" },
+      presets: {
+        shopper: "Un client ouvre le site",
+        ssh: "Quelqu'un ouvre SSH",
+        publicDatabase: "La base reçoit une IP publique",
+        analytics: "L'analyse appelle l'extérieur",
+      },
+      settings: {
+        sshOpen: "Autoriser SSH vers le serveur web depuis partout",
+        databasePublic: "Donner une IP publique à la base",
+        databaseFirewallOpen: "Ouvrir le pare-feu de la base à tous",
+        peered: "Relier les deux réseaux (peering)",
+        nat: "NAT pour le trafic sortant",
+      },
+      reasons: {
+        analyticsNotPublic:
+          "La tâche d'analyse n'a pas d'IP publique : Internet n'a aucune route vers elle.",
+        databaseNotPublic:
+          "La base n'a pas d'IP publique : Internet n'a aucune route vers elle.",
+        entersNetwork: "Adresse publique trouvée, le trafic entre dans le réseau.",
+        loadBalancerForwards: "Écoute sur 443 et transmet au serveur web.",
+        peeringNotTransitive:
+          "Le peering n'est pas transitif : ce réseau ne peut pas emprunter la sortie de son voisin.",
+        noInternetRoute: "Ce réseau n'a aucune route vers Internet.",
+        noNat: "Ni IP publique ni NAT : aucune sortie possible.",
+        natTranslates: "Adresse privée traduite en adresse publique.",
+        defaultRoute: "La route par défaut mène à Internet.",
+        outboundAllowed: "Le trafic sortant est autorisé par défaut.",
+        notConnected: "Les deux réseaux ne sont pas reliés : aucune route.",
+        peeringRoute: "Route de peering trouvée entre les deux réseaux.",
+        openToAll: "Le pare-feu l'autorise depuis partout.",
+        allowsLoadBalancer: "Le pare-feu autorise 443 depuis le répartiteur.",
+        allowsSameNetwork: "Le pare-feu autorise 443 dans ce réseau.",
+        allowsWebServer: "Le pare-feu autorise le serveur web sur 5432.",
+        allowsShopNetwork: "Le pare-feu autorise 443 depuis le réseau boutique.",
+        firewallDenies: "Aucune règle du pare-feu n'autorise ce port depuis ici.",
+        databaseFirewallClosed:
+          "L'IP publique la rend accessible, mais son pare-feu n'accepte que le serveur web.",
+        databaseFirewallBlocksPeer:
+          "Le peering relie les deux réseaux, mais le pare-feu de la base n'accepte que le serveur web.",
+      },
+      allowed: "Le trafic passe",
+      same: "Choisissez deux endroits différents",
+      blockedAt: "Bloqué :",
+      attackTitle: "Chemin d'attaque vers la base",
+      attackNone: "Aucun.",
+      attackNoneDetail: "Le site public sur 443 est normal.",
+      gateTitle: "Contrôle de vos changements",
+      gateFails: "Échec.",
+      gatePasses: "Réussi.",
+      gateExposed: "Nouvelle exposition à Internet :",
+      onPort: "sur le port",
+      gateNoChange: "Aucun changement pour l'instant.",
+      gateSafeChange: "Vos changements n'exposent rien de nouveau.",
+      firewall: {
+        titles: {
+          webServer: "Pare-feu du serveur web",
+          database: "Pare-feu de la base",
+          analyticsJob: "Pare-feu de la tâche d'analyse",
+        },
+        rules: "règles d'entrée",
+        ingress: "Règles pour le trafic entrant",
+        toggle: "Afficher les pare-feu",
+        openOnMap: "Cliquez sur le mur de briques de la carte pour l'ouvrir.",
+        openBelowMap: "Ouvrez-le avec la case sous la carte.",
+        shopNetwork: "Réseau boutique",
+        anyone: "Tout le monde",
+        anythingElse: "Tout le reste",
+        allowed: "Autorisé",
+        blocked: "Bloqué",
+      },
+      mapLabel: "Carte du réseau",
+    },
+    traffic: {
+      title: "Avec qui ce trafic a-t-il lieu ?",
+      lead: "Les journaux cloud listent des adresses brutes, souvent plusieurs fois par conversation. Le pipeline les fusionne, identifie les deux extrémités et compare les tiers externes à la liste déclarée.",
+      stats: [{ value: "24x", label: "moins de stockage de journaux" }],
+      stages: [
+        {
+          title: "Journaux bruts",
+          text: "Dix lignes, rien que des adresses. Certaines se répètent et le NAT passe pour un émetteur.",
+        },
+        {
+          title: "Fusionner",
+          text: "Doublons retirés et moitiés réunies : dix lignes deviennent cinq conversations.",
+        },
+        {
+          title: "Identifier",
+          text: "Chaque adresse interne devient une machine et l'application qu'elle sert.",
+        },
+        {
+          title: "Vérifier l'externe",
+          text: "Les adresses externes sont associées aux tiers déclarés.",
+        },
+      ],
+      noneUnknown: "Aucune inconnue.",
+      oneUnknown: "Une est inconnue.",
+      oneWrong: "Une est attribuée au mauvais tiers.",
+      cloud: "Cloud de l'entreprise",
+      outside: "Externe",
+      nodes: {
+        webServer: "Serveur web",
+        database: "Base commandes",
+        analyticsJob: "Tâche d'analyse",
+        nat: "NAT",
+      },
+      apps: {
+        webServer: "Paiement en ligne",
+        database: "Historique commandes",
+        analyticsJob: "Rapports de ventes",
+      },
+      steps: {
+        removedDuplicate: {
+          title: "Doublon retiré",
+          text: "La même ligne a été livrée deux fois.",
+        },
+        pairedViews: {
+          title: "Deux vues réunies",
+          text: "L'émetteur et le récepteur ont noté la même conversation.",
+        },
+        checkoutUsesOrders: {
+          title: "Extrémités identifiées",
+          text: "Paiement en ligne utilise Historique commandes.",
+        },
+        keptAsIs: {
+          title: "Conservée telle quelle",
+          text: "Seul l'émetteur l'a notée.",
+        },
+        ordersFeedReporting: {
+          title: "Extrémités identifiées",
+          text: "Historique commandes alimente Rapports de ventes.",
+        },
+        joinedAcrossNat: {
+          title: "Réunies à travers le NAT",
+          text: "Le NAT cache le véritable émetteur : sa ligne a été reliée à celle du serveur web.",
+        },
+        namedSender: {
+          title: "Émetteur identifié",
+          text: "Il appartient à Paiement en ligne.",
+        },
+      },
+      parties: {
+        payWell: {
+          name: "PayWell",
+          title: "Reconnu par domaine",
+          text: "L'adresse vient de pay.example, déclaré comme PayWell.",
+        },
+        unknown: {
+          name: "Inconnu",
+          title: "Aucune correspondance",
+          text: "Aucun domaine, plage ou DNS inverse déclaré ne convient. Il faut découvrir qui c'est.",
+        },
+        parcelway: {
+          name: "Parcelway",
+          title: "Reconnu par plage d'IP",
+          text: "L'adresse appartient à la plage de Parcelway.",
+        },
+        sharedCdn: {
+          name: "CDN partagé",
+          title: "Adresse partagée reconnue",
+          text: "De nombreuses entreprises utilisent ce CDN : en deviner une serait trompeur.",
+        },
+        wrongPublisher: {
+          name: "Newsly",
+          title: "Mauvais tiers",
+          text: "Newsly utilise le même CDN, donc son domaine mène aussi ici. Ce trafic n'est pas le sien.",
+        },
+      },
+      statuses: {
+        declared: "Déclaré",
+        undeclared: "Non déclaré",
+        notCredited: "Non attribué",
+        wrongMatch: "Erreur",
+      },
+      declarePartner:
+        "Déclarer Parcelway, un partenaire de livraison (203.0.113.64/26)",
+      ignoreCdn: "Ignorer les adresses partagées par un CDN",
+      mapLabel: "Carte du trafic",
+    },
+    mapping: {
+      title: "À quelle application métier appartient cette ressource ?",
+      lead: "Les ressources cloud ont des noms obscurs. La recherche trouve les applications probables, un modèle de langage en choisit une, et une politique décide si un humain doit vérifier. Suivez-en une, puis choisissez-en une autre.",
+      stats: [
+        {
+          value: "98 %",
+          label:
+            "de concordance avec une association existante, sans entraînement du modèle",
+        },
+      ],
+      policyQuestion: "À quoi serviront ces liens ?",
+      policies: {
+        cost: "Rapport de coûts",
+        security: "Alertes de sécurité",
+        audit: "Audit",
+      },
+      policyThreshold: {
+        cost: "Pour un rapport de coûts, les liens à 55 % ou plus sont automatiques.",
+        security:
+          "Pour des alertes de sécurité, les liens à 85 % ou plus sont automatiques.",
+      },
+      policyAudit: "Pour un audit, un humain vérifie chaque lien.",
+      nothingWaiting: "Rien à vérifier.",
+      resourceColumn: "Ressource cloud",
+      applicationColumn: "Appli métier",
+      applications: {
+        checkout: "Paiement en ligne",
+        orders: "Historique commandes",
+        reporting: "Rapports de ventes",
+        payroll: "Paie du personnel",
+        support: "Support client",
+        marketing: "E-mails marketing",
+        warehouse: "Stock entrepôt",
+        website: "Site vitrine",
+      },
+      resources: {
+        api: {
+          seen: "Étiquette : team=payments",
+          surroundings: "Derrière le répartiteur public",
+          why: "« chk » évoque checkout, et l'équipe paiement gère cette application.",
+        },
+        cache: {
+          seen: "Aucune étiquette",
+          surroundings: "Sous-réseau partagé par plusieurs applications",
+          why: "Le nom évoque le paiement, mais rien d'autre ne le confirme.",
+        },
+        database: {
+          seen: "Description : commandes clients",
+          surroundings: "Sous-réseau privé",
+          why: "La description cite directement les commandes clients.",
+        },
+        legacy: {
+          seen: "Ni étiquette ni description",
+          surroundings: "Même sous-réseau que la base commandes",
+          why: "Un seul indice, faible : même sous-réseau que la base commandes.",
+        },
+        job: {
+          seen: "Étiquette : job=sales-summary",
+          surroundings: "Exécutée chaque nuit à 2 h",
+          why: "Une synthèse nocturne des ventes correspond aux rapports.",
+        },
+        bucket: {
+          seen: "Étiquette : dept=hr",
+          surroundings: "Stockage privé",
+          why: "Géré par les RH, et la paie est leur seule application.",
+        },
+      },
+      statuses: {
+        automatic: "Lié automatiquement",
+        approved: "Approuvé par vous",
+        rejected: "Rejeté par vous",
+        review: "À vérifier par un humain",
+      },
+      approve: "Approuver",
+      reject: "Rejeter",
+      sampleNote:
+        "Scénario préparé sur des données d'exemple. Aucun modèle ne tourne sur cette page.",
+      stages: [
+        {
+          title: "Lire",
+          text: "Rassembler chaque indice que la ressource donne sur elle-même.",
+        },
+        {
+          title: "Chercher",
+          text: "Deux recherches, par mot-clé et par sens, réduisent huit applications à trois.",
+        },
+        {
+          title: "Reclasser",
+          text: "Un second modèle, plus lent, note les trois selon les indices.",
+        },
+        {
+          title: "Décider",
+          text: "Le modèle de langage en choisit une et dit pourquoi. Les indices utilisés s'allument.",
+        },
+        {
+          title: "Orienter",
+          text: "Les réponses sûres sont liées d'office. Les autres attendent un humain.",
+        },
+      ],
+      clues: {
+        name: "Nom",
+        details: "Étiquettes et description",
+        surroundings: "Autour",
+      },
+      searches: { keyword: "mot-clé", meaning: "sens" },
+      answer: { app: "application", confidence: "confiance", reason: "raison" },
+      modelName: "Réponse du modèle de langage",
+      replay: "Rejouer",
+      tray: "À vérifier par un humain",
+      review: "Vérifier",
+      mapLabel: "Liens entre ressources et applications",
+    },
+  },
 };
 
 // ---------------------------------- SKILLS ----------------------------------
@@ -1817,6 +2615,7 @@ const contactForm = {
 // ------------------------------------------
 
 export {
+  caseStudyText,
   words,
   heroWords,
   expWorkCards,

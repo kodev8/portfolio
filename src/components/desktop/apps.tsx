@@ -24,6 +24,7 @@ import {
 } from "../../constants";
 import type { Language, Project } from "../../types";
 import ProjectReadme from "../projects/ProjectReadme";
+import CaseStudyChapters from "../projects/noways/CaseStudyChapters";
 import type { AppId } from "./desk";
 
 /*
@@ -118,6 +119,13 @@ const ProjectDetail = ({
           </a>
         )}
       </div>
+    )}
+
+    {project.caseStudy && (
+      <CaseStudyChapters
+        language={language}
+        className="gap-y-4 border-t border-[var(--room-line)] pt-3 text-xs text-room-mid"
+      />
     )}
 
     {project.readmeUrl && (

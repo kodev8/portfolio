@@ -406,6 +406,9 @@
   --color-room-on-accent: #06120f;
   --color-room-featured: #ff5ba8;
   --color-room-link: #4d8dff;
+  --color-room-well: #0f0d1e;
+  --color-room-danger: #ff8272;
+  --color-room-warning: #ffc46b;
 }
 
 :root {

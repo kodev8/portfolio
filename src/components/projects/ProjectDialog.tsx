@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogClose,
@@ -19,6 +19,12 @@ import { useLanguage } from "../../context/LanguageContext";
 import { useMedia } from "../../context/MediaContext";
 import { cn } from "../../utils";
 import type { Project } from "../../types";
+
+// Only fetched once someone opens the project it belongs to.
+const NowaysCaseStudy = lazy(() => import("./noways/NowaysCaseStudy"));
+
+/** Long enough for the dialog to close and give the page its scroll back. */
+const CLOSE_MS = 350;
 
 const ExternalIcon = () => (
   <svg
@@ -123,6 +129,14 @@ const ProjectDialog = ({ projects, index, onIndexChange }: ProjectDialogProps) =
     }
   }, [open]);
 
+  const goToContact = () => {
+    onIndexChange(null);
+    window.setTimeout(
+      () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }),
+      CLOSE_MS
+    );
+  };
+
   const step = (delta: number) => {
     if (index === null || projects.length === 0) return;
     onIndexChange((index + delta + projects.length) % projects.length);
@@ -136,6 +150,8 @@ const ProjectDialog = ({ projects, index, onIndexChange }: ProjectDialogProps) =
       const target = event.target as HTMLElement | null;
       // Never steal arrows from a field the visitor is typing in.
       if (target?.closest("input, textarea, select")) return;
+      // Nor from a demo in use: leaving it would throw away what they set up.
+      if (target?.closest("[data-case-study]")) return;
       if (event.key === "ArrowLeft") step(-1);
       if (event.key === "ArrowRight") step(1);
     };
@@ -184,18 +200,18 @@ const ProjectDialog = ({ projects, index, onIndexChange }: ProjectDialogProps) =
             {project.title}
           </DialogTitle>
           {project.featured && (
-            <span className="rounded-full bg-room-featured px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#2A0316] uppercase">
+            <span className="hidden rounded-full bg-room-featured px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#2A0316] uppercase sm:inline">
               {projectFilterText.featured[language]}
             </span>
           )}
-          <span className="font-mono text-[11px] tracking-[0.08em] text-room-low uppercase">
+          <span className="hidden font-mono text-[11px] tracking-[0.08em] text-room-low uppercase sm:inline">
             {projectFilterText[project.category][language]}
           </span>
           {project.inProgress && <InProgressBadge className="hidden sm:inline-flex" />}
           <div className="flex-1" />
           <DialogClose
             aria-label={projectDialogText.close[language]}
-            className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-[var(--room-line-strong)] transition-colors duration-[var(--dur-fast)] hover:border-room-accent focus-visible:border-room-accent focus-visible:outline-none"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--room-line-strong)] transition-colors duration-[var(--dur-fast)] hover:border-room-accent focus-visible:border-room-accent focus-visible:outline-none"
           >
             <svg
               width="18"
@@ -212,105 +228,120 @@ const ProjectDialog = ({ projects, index, onIndexChange }: ProjectDialogProps) =
           </DialogClose>
         </div>
 
-        <div
-          className={cn(
-            "grid min-h-0 min-w-0 flex-1 gap-6 overflow-x-hidden overflow-y-auto p-5 md:p-6",
-            // Stacked, the two rows would divide the sheet's fixed height
-            // between them and squash the media out of its aspect ratio.
-            // Natural row heights, and the sheet scrolls instead.
-            "auto-rows-min content-start",
-            "lg:auto-rows-auto lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:content-stretch lg:overflow-hidden"
-          )}
-        >
-          <div className="flex min-h-0 min-w-0 flex-col gap-3">
-            <div className="flex h-[300px] w-full shrink-0 flex-col sm:h-[380px] lg:h-[440px]">
-              {media.length > 0 && (
-                <ProjectCarousel
-                  images={media}
-                  videoUrl={project.videoPath}
-                  projectTitle={project.title}
-                  projectDesc={project.desc[language]}
-                  // The in-lightbox view: slide dots, always-visible arrows
-                  // and video controls. It also returns before the carousel's
-                  // own Dialog, so there is no dialog inside a dialog.
-                  modal
-                  autoplay={false}
-                  className="h-full"
-                  containerStyle={{ position: "relative", height: "100%" }}
-                />
-              )}
-            </div>
-            <DialogDescription className="text-[15px] leading-relaxed text-room-mid">
+        {project.caseStudy ? (
+          <div
+            key={project.id}
+            data-case-study
+            className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-5 scheme-dark md:p-6"
+          >
+            <DialogDescription className="sr-only">
               {project.desc[language]}
             </DialogDescription>
-            {!isMobile && (
-              <p className="mt-auto font-mono text-[11px] tracking-[0.04em] text-room-low">
-                {projectDialogText.keyboardHint[language]}
-              </p>
-            )}
+            <Suspense fallback={null}>
+              <NowaysCaseStudy onContact={goToContact} />
+            </Suspense>
           </div>
-
-          <div className="flex min-h-0 min-w-0 flex-col gap-4">
-            <div className="flex flex-wrap gap-1.5">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg border border-[var(--room-line)] px-2 py-1 font-mono text-[10px] text-room-mid"
-                >
-                  {tech}
-                </span>
-              ))}
+        ) : (
+          <div
+            className={cn(
+              "grid min-h-0 min-w-0 flex-1 gap-6 overflow-x-hidden overflow-y-auto p-5 md:p-6",
+              // Stacked, the two rows would divide the sheet's fixed height
+              // between them and squash the media out of its aspect ratio.
+              // Natural row heights, and the sheet scrolls instead.
+              "auto-rows-min content-start",
+              "lg:auto-rows-auto lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:content-stretch lg:overflow-hidden"
+            )}
+          >
+            <div className="flex min-h-0 min-w-0 flex-col gap-3">
+              <div className="flex h-[300px] w-full shrink-0 flex-col sm:h-[380px] lg:h-[440px]">
+                {media.length > 0 && (
+                  <ProjectCarousel
+                    images={media}
+                    videoUrl={project.videoPath}
+                    projectTitle={project.title}
+                    projectDesc={project.desc[language]}
+                    // The in-lightbox view: slide dots, always-visible arrows
+                    // and video controls. It also returns before the carousel's
+                    // own Dialog, so there is no dialog inside a dialog.
+                    modal
+                    autoplay={false}
+                    className="h-full"
+                    containerStyle={{ position: "relative", height: "100%" }}
+                  />
+                )}
+              </div>
+              <DialogDescription className="text-[15px] leading-relaxed text-room-mid">
+                {project.desc[language]}
+              </DialogDescription>
+              {!isMobile && (
+                <p className="mt-auto font-mono text-[11px] tracking-[0.04em] text-room-low">
+                  {projectDialogText.keyboardHint[language]}
+                </p>
+              )}
             </div>
 
-            <div className="flex flex-wrap gap-2.5">
-              {project.liveUrl && (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 items-center gap-2 rounded-xl bg-room-accent px-4.5 text-sm font-semibold text-room-on-accent"
-                >
-                  <ExternalIcon />
-                  {viewLiveText[language]}
-                </a>
-              )}
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-11 items-center gap-2 rounded-xl border border-[var(--room-line-strong)] px-4.5 text-sm font-semibold text-room-hi transition-colors duration-[var(--dur-fast)] hover:border-room-accent"
-                >
-                  <GitHubIcon />
-                  {viewGitHubText[language]}
-                </a>
-              )}
-            </div>
-
-            {/* Client work is closed-source, so there is no readme to show
-                and an empty panel saying so is worse than nothing. */}
-            {project.readmeUrl && (
-              <>
-                <div className="h-px bg-[var(--room-line)]" />
-
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-[11px] tracking-[0.08em] text-room-accent uppercase">
-                    {projectDialogText.readme[language]}
+            <div className="flex min-h-0 min-w-0 flex-col gap-4">
+              <div className="flex flex-wrap gap-1.5">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded-lg border border-[var(--room-line)] px-2 py-1 font-mono text-[10px] text-room-mid"
+                  >
+                    {tech}
                   </span>
-                </div>
+                ))}
+              </div>
 
-                <div
-                  // Remounting on the project resets the scroll position: without
-                  // it you arrive at the next readme already halfway down it.
-                  key={project.id}
-                  className="h-[240px] overflow-y-auto rounded-xl border border-[var(--room-line)] bg-[#0F0D1E] p-4 sm:h-[300px] lg:h-auto lg:min-h-0 lg:flex-1"
-                >
-                  <ProjectReadme url={project.readmeUrl} />
-                </div>
-              </>
-            )}
+              <div className="flex flex-wrap gap-2.5">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-11 items-center gap-2 rounded-xl bg-room-accent px-4.5 text-sm font-semibold text-room-on-accent"
+                  >
+                    <ExternalIcon />
+                    {viewLiveText[language]}
+                  </a>
+                )}
+                {project.githubUrl && (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-11 items-center gap-2 rounded-xl border border-[var(--room-line-strong)] px-4.5 text-sm font-semibold text-room-hi transition-colors duration-[var(--dur-fast)] hover:border-room-accent"
+                  >
+                    <GitHubIcon />
+                    {viewGitHubText[language]}
+                  </a>
+                )}
+              </div>
+
+              {/* Client work is closed-source, so there is no readme to show
+                and an empty panel saying so is worse than nothing. */}
+              {project.readmeUrl && (
+                <>
+                  <div className="h-px bg-[var(--room-line)]" />
+
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-[11px] tracking-[0.08em] text-room-accent uppercase">
+                      {projectDialogText.readme[language]}
+                    </span>
+                  </div>
+
+                  <div
+                    // Remounting on the project resets the scroll position: without
+                    // it you arrive at the next readme already halfway down it.
+                    key={project.id}
+                    className="h-[240px] overflow-y-auto rounded-xl border border-[var(--room-line)] bg-[#0F0D1E] p-4 sm:h-[300px] lg:h-auto lg:min-h-0 lg:flex-1"
+                  >
+                    <ProjectReadme url={project.readmeUrl} />
+                  </div>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex shrink-0 items-center gap-3 border-t border-[var(--room-line)] px-4 py-3">
           <button

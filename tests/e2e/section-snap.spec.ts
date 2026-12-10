@@ -73,18 +73,19 @@ test.describe("section snap", () => {
   test("does not leave the previous section showing at a boundary", async ({
     page,
   }) => {
-    // Snapping with a navbar offset landed *inside* the previous section, so
-    // Portfolio's sticky horizontal strip stayed visible from Skills.
+    // Snapping with a navbar offset once landed *inside* the previous section,
+    // which stayed visible from the next.
     await settled(page);
     const skills = await topOf(page, "#skills");
 
     await restAt(page, skills - 140);
 
-    const stripVisible = await page.evaluate(() => {
-      const strip = document.querySelector("#portfolio div")!.getBoundingClientRect();
-      return strip.bottom > 0 && strip.top < window.innerHeight;
+    const previousVisible = await page.evaluate(() => {
+      const previous = document.querySelector("#projects")!.getBoundingClientRect();
+      // A pixel's grace for a boundary that falls between two.
+      return previous.bottom > 1 && previous.top < window.innerHeight;
     });
-    expect(stripVisible).toBe(false);
+    expect(previousVisible).toBe(false);
   });
 
   test("is inert on touch viewports", async ({ browser }) => {

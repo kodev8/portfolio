@@ -9,6 +9,8 @@ import {
   FaDownload,
   FaMailBulk,
 } from "react-icons/fa";
+import terraformImage from "../assets/terraform.svg";
+import terraformModel from "../assets/terraform.glb?url";
 import type {
   Credit,
   ExperienceCard,
@@ -1514,6 +1516,15 @@ const tools: TechIconDef[] = [
     modelPath: assetsPaths.models.skills.docker,
     imgPath: assetsPaths.models.skills_as_img.docker,
     scale: 0.375,
+    rotation: [0, 0, 0],
+    verified: true,
+  },
+  {
+    name: "Terraform",
+    // Bundled rather than in the bucket, so it ships with the code.
+    modelPath: terraformModel,
+    imgPath: terraformImage,
+    scale: 0.62,
     rotation: [0, 0, 0],
     verified: true,
   },
